@@ -1,8 +1,15 @@
 import "dotenv/config";
 import express from "express";
+import cors from "cors";
 import { chatRouter } from "./api/chat.js";
 
 const app = express();
+
+app.use(cors({
+  origin: "http://localhost:5174",
+  methods: ["GET", "POST", "OPTIONS"],
+  allowedHeaders: ["Content-Type"],
+}));
 
 app.use(express.json());
 
