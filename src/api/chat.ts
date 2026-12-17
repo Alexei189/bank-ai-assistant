@@ -28,7 +28,7 @@ chatRouter.post("/", async (req, res) => {
     console.error("LLM request failed:", error);
 
     return res.status(502).json({
-      error: error
+      error: "AI service is temporarily unavailable"
     });
   }
 });
