@@ -2,7 +2,9 @@ import { Router } from "express";
 import { z } from "zod";
 
 import { getProductInfo } from "../tools/getProductInfo.ts";
-import { searchDocuments } from "../tools/searchDocuments.ts";
+import {
+  searchDocuments as searchDocumentsInDb
+} from "../db/documentsRepository.js";
 
 export const toolsRouter = Router();
 
@@ -22,7 +24,7 @@ const toolSchema = z.discriminatedUnion("tool", [
   })
 ]);
 
-toolsRouter.post("/execute", (req, res) => {
+toolsRouter.post("/execute", async (req, res) => {
   const parsed = toolSchema.safeParse(req.body);
 
   if (!parsed.success) {
@@ -34,19 +36,21 @@ toolsRouter.post("/execute", (req, res) => {
 
   try {
     switch (parsed.data.tool) {
-      case "getProductInfo": {
-        const result = getProductInfo(
-          parsed.data.arguments.productName
-        );
-
-        return res.json(result);
-      }
-
       case "searchDocuments": {
-        const result = searchDocuments(
+        const result = await searchDocumentsInDb(
           parsed.data.arguments.query
         );
-
+      
+        return res.json({
+          success: true,
+          results: result
+        });
+      }
+      case "getProductInfo": {
+        const result = await getProductInfo(
+          parsed.data.arguments.productName
+        );
+      
         return res.json(result);
       }
     }
