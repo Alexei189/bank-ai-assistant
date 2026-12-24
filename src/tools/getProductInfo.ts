@@ -1,13 +1,7 @@
-import { products } from "./products.js";
+import { findProductByName } from "../db/productsRepository.js";
 
-export function getProductInfo(productName: string) {
-  const normalizedName = productName
-    .trim()
-    .toLowerCase();
-
-  const product = products.find((item) =>
-    item.name.toLowerCase().includes(normalizedName)
-  );
+export async function getProductInfo(productName: string) {
+  const product = await findProductByName(productName);
 
   if (!product) {
     return {
